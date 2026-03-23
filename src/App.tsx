@@ -47,14 +47,13 @@ type ValidationErrors = {
   zipCode?: string;
 };
 
+type StatusType = "idle" | "submitting" | "success" | "error";
+
 function App() {
   const [user, setUser] = useState<User>(INITIAL_USER_STATE);
   const [errors, setErrors] = useState<ValidationErrors>({});
+  const [status, setStatus] = useState<StatusType>("idle");
 
-  // ANTI-PATTERN: separate useState for UI state that could be derived or grouped
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [submitError, setSubmitError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formTouched, setFormTouched] = useState(false);
@@ -120,25 +119,24 @@ function App() {
     e.preventDefault();
     setFormTouched(true);
 
-    if (!validate()) return;
+    if (!validate()) {
+      setStatus("error");
+      return;
+    }
 
-    setIsSubmitting(true);
-    setSubmitError("");
-    setSubmitSuccess(false);
+    setStatus("submitting");
 
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       console.log("Submitted:", { ...user });
 
-      setSubmitSuccess(true);
+      setStatus("success");
       setUser(INITIAL_USER_STATE);
       setErrors({});
       setFormTouched(false);
     } catch {
-      setSubmitError("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+      setStatus("error");
     }
   };
 
@@ -154,10 +152,18 @@ function App() {
       <h1>User Registration</h1>
       <p className="subtitle">Please fill out all the fields below</p>
 
-      {submitSuccess && (
+      {status === "success" && (
         <div className="alert success">Registration successful!</div>
       )}
-      {submitError && <div className="alert error">{submitError}</div>}
+      {status === "error" && (
+        <div className="alert error">
+          <ul>
+            {Object.values(errors).map((error) => (
+              <li>{error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="section-tabs">
         {sections.map((section, i) => (
@@ -430,10 +436,10 @@ function App() {
           {activeSection === sections.length - 1 && (
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={status === "submitting"}
               className="submit-btn"
             >
-              {isSubmitting ? "Submitting..." : "Register"}
+              {status === "submitting" ? "Submitting..." : "Register"}
             </button>
           )}
         </div>
