@@ -1,25 +1,46 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import "./App.css";
 
-function App() {
-  // One useState per field
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("");
-  const [zipCode, setZipCode] = useState("");
-  const [country, setCountry] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [gender, setGender] = useState("");
-  const [occupation, setOccupation] = useState("");
-  const [company, setCompany] = useState("");
+interface User {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  birthDate: Date;
+  gender: string;
+  occupation: string;
+  company: string;
+}
 
-  // One useState per validation error
+const INITIAL_USER_STATE: User = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+  phone: "",
+  address: "",
+  city: "",
+  state: "",
+  zipCode: "",
+  country: "",
+  birthDate: new Date(),
+  gender: "",
+  occupation: "",
+  company: "",
+};
+
+function App() {
+  const [user, setUser] = useState<User>(INITIAL_USER_STATE);
+
+  // ANTI-PATTERN: separate useState for each validation error
   const [firstNameError, setFirstNameError] = useState("");
   const [lastNameError, setLastNameError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -28,7 +49,7 @@ function App() {
   const [phoneError, setPhoneError] = useState("");
   const [zipCodeError, setZipCodeError] = useState("");
 
-  // Separate useState for each UI concern
+  // ANTI-PATTERN: separate useState for UI state that could be derived or grouped
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -37,58 +58,65 @@ function App() {
   const [formTouched, setFormTouched] = useState(false);
   const [activeSection, setActiveSection] = useState(0);
 
+  const handleChange = (
+    e: React.ChangeEvent<{ name: string; value: string }>
+  ) => {
+    setUser((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormTouched(true);
+  };
+
   const validate = () => {
     let isValid = true;
 
-    if (!firstName.trim()) {
+    if (!user.firstName.trim()) {
       setFirstNameError("First name is required");
       isValid = false;
     } else {
       setFirstNameError("");
     }
 
-    if (!lastName.trim()) {
+    if (!user.lastName.trim()) {
       setLastNameError("Last name is required");
       isValid = false;
     } else {
       setLastNameError("");
     }
 
-    if (!email.trim()) {
+    if (!user.email.trim()) {
       setEmailError("Email is required");
       isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
+    } else if (!/\S+@\S+\.\S+/.test(user.email)) {
       setEmailError("Email is invalid");
       isValid = false;
     } else {
       setEmailError("");
     }
 
-    if (!password) {
+    if (!user.password) {
       setPasswordError("Password is required");
       isValid = false;
-    } else if (password.length < 8) {
+    } else if (user.password.length < 8) {
       setPasswordError("Password must be at least 8 characters");
       isValid = false;
     } else {
       setPasswordError("");
     }
 
-    if (password !== confirmPassword) {
+    if (user.password !== user.confirmPassword) {
       setConfirmPasswordError("Passwords do not match");
       isValid = false;
     } else {
       setConfirmPasswordError("");
     }
 
-    if (phone && !/^\d{10}$/.test(phone.replace(/\D/g, ""))) {
+    if (user.phone && !/^\d{10}$/.test(user.phone.replace(/\D/g, ""))) {
       setPhoneError("Phone must be 10 digits");
       isValid = false;
     } else {
       setPhoneError("");
     }
 
-    if (zipCode && !/^\d{5}$/.test(zipCode)) {
+    if (user.zipCode && !/^\d{5}$/.test(user.zipCode)) {
       setZipCodeError("Zip code must be 5 digits");
       isValid = false;
     } else {
@@ -111,41 +139,11 @@ function App() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
-      console.log("Submitted:", {
-        firstName,
-        lastName,
-        email,
-        password,
-        phone,
-        address,
-        city,
-        state,
-        zipCode,
-        country,
-        birthDate,
-        gender,
-        occupation,
-        company,
-      });
+      console.log("Submitted:", { ...user });
 
       setSubmitSuccess(true);
 
-      // Resetting every field individually
-      setFirstName("");
-      setLastName("");
-      setEmail("");
-      setPassword("");
-      setConfirmPassword("");
-      setPhone("");
-      setAddress("");
-      setCity("");
-      setState("");
-      setZipCode("");
-      setCountry("");
-      setBirthDate("");
-      setGender("");
-      setOccupation("");
-      setCompany("");
+      setUser(INITIAL_USER_STATE);
       setFirstNameError("");
       setLastNameError("");
       setEmailError("");
@@ -200,11 +198,9 @@ function App() {
               <label htmlFor="firstName">First Name *</label>
               <input
                 id="firstName"
-                value={firstName}
-                onChange={(e) => {
-                  setFirstName(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="firstName"
+                value={user.firstName}
+                onChange={handleChange}
               />
               {formTouched && firstNameError && (
                 <span className="error-msg">{firstNameError}</span>
@@ -215,11 +211,9 @@ function App() {
               <label htmlFor="lastName">Last Name *</label>
               <input
                 id="lastName"
-                value={lastName}
-                onChange={(e) => {
-                  setLastName(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="lastName"
+                value={user.lastName}
+                onChange={handleChange}
               />
               {formTouched && lastNameError && (
                 <span className="error-msg">{lastNameError}</span>
@@ -230,12 +224,10 @@ function App() {
               <label htmlFor="birthDate">Birth Date</label>
               <input
                 id="birthDate"
+                name="birthDate"
                 type="date"
-                value={birthDate}
-                onChange={(e) => {
-                  setBirthDate(e.target.value);
-                  setFormTouched(true);
-                }}
+                value={user.birthDate.toISOString().split("T")[0]}
+                onChange={handleChange}
               />
             </div>
 
@@ -243,11 +235,9 @@ function App() {
               <label htmlFor="gender">Gender</label>
               <select
                 id="gender"
-                value={gender}
-                onChange={(e) => {
-                  setGender(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="gender"
+                value={user.gender}
+                onChange={handleChange}
               >
                 <option value="">Select...</option>
                 <option value="male">Male</option>
@@ -267,12 +257,10 @@ function App() {
               <label htmlFor="email">Email *</label>
               <input
                 id="email"
+                name="email"
                 type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setFormTouched(true);
-                }}
+                value={user.email}
+                onChange={handleChange}
               />
               {formTouched && emailError && (
                 <span className="error-msg">{emailError}</span>
@@ -283,12 +271,10 @@ function App() {
               <label htmlFor="phone">Phone</label>
               <input
                 id="phone"
+                name="phone"
                 type="tel"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  setFormTouched(true);
-                }}
+                value={user.phone}
+                onChange={handleChange}
               />
               {formTouched && phoneError && (
                 <span className="error-msg">{phoneError}</span>
@@ -300,12 +286,10 @@ function App() {
               <div className="password-wrapper">
                 <input
                   id="password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  value={user.password}
+                  onChange={handleChange}
                 />
                 <button
                   type="button"
@@ -325,12 +309,10 @@ function App() {
               <div className="password-wrapper">
                 <input
                   id="confirmPassword"
+                  name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  value={user.confirmPassword}
+                  onChange={handleChange}
                 />
                 <button
                   type="button"
@@ -357,11 +339,9 @@ function App() {
               <label htmlFor="address">Street Address</label>
               <input
                 id="address"
-                value={address}
-                onChange={(e) => {
-                  setAddress(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="address"
+                value={user.address}
+                onChange={handleChange}
               />
             </div>
 
@@ -370,11 +350,9 @@ function App() {
                 <label htmlFor="city">City</label>
                 <input
                   id="city"
-                  value={city}
-                  onChange={(e) => {
-                    setCity(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  name="city"
+                  value={user.city}
+                  onChange={handleChange}
                 />
               </div>
 
@@ -382,11 +360,9 @@ function App() {
                 <label htmlFor="state">State</label>
                 <input
                   id="state"
-                  value={state}
-                  onChange={(e) => {
-                    setState(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  name="state"
+                  value={user.state}
+                  onChange={handleChange}
                 />
               </div>
             </div>
@@ -396,11 +372,9 @@ function App() {
                 <label htmlFor="zipCode">Zip Code</label>
                 <input
                   id="zipCode"
-                  value={zipCode}
-                  onChange={(e) => {
-                    setZipCode(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  name="zipCode"
+                  value={user.zipCode}
+                  onChange={handleChange}
                 />
                 {formTouched && zipCodeError && (
                   <span className="error-msg">{zipCodeError}</span>
@@ -411,11 +385,9 @@ function App() {
                 <label htmlFor="country">Country</label>
                 <select
                   id="country"
-                  value={country}
-                  onChange={(e) => {
-                    setCountry(e.target.value);
-                    setFormTouched(true);
-                  }}
+                  name="country"
+                  value={user.country}
+                  onChange={handleChange}
                 >
                   <option value="">Select...</option>
                   <option value="us">United States</option>
@@ -437,11 +409,9 @@ function App() {
               <label htmlFor="occupation">Occupation</label>
               <input
                 id="occupation"
-                value={occupation}
-                onChange={(e) => {
-                  setOccupation(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="occupation"
+                value={user.occupation}
+                onChange={handleChange}
               />
             </div>
 
@@ -449,11 +419,9 @@ function App() {
               <label htmlFor="company">Company</label>
               <input
                 id="company"
-                value={company}
-                onChange={(e) => {
-                  setCompany(e.target.value);
-                  setFormTouched(true);
-                }}
+                name="company"
+                value={user.company}
+                onChange={handleChange}
               />
             </div>
           </fieldset>
