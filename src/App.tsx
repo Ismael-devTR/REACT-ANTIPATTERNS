@@ -18,7 +18,6 @@ interface User {
   occupation: string;
   company: string;
 }
-
 const INITIAL_USER_STATE: User = {
   firstName: "",
   lastName: "",
@@ -67,52 +66,39 @@ function App() {
   };
 
   const validate = () => {
-    let isValid = true;
     const newErrors: ValidationErrors = {};
 
     if (!user.firstName.trim()) {
       newErrors.firstName = "First name is required";
-      isValid = false;
     }
 
     if (!user.lastName.trim()) {
       newErrors.lastName = "Last name is required";
-      isValid = false;
     }
-
     if (!user.email.trim()) {
       newErrors.email = "Email is required";
-      isValid = false;
     } else if (!/\S+@\S+\.\S+/.test(user.email)) {
       newErrors.email = "Email is invalid";
-      isValid = false;
     }
 
     if (!user.password) {
       newErrors.password = "Password is required";
-      isValid = false;
     } else if (user.password.length < 8) {
       newErrors.password = "Password must be at least 8 characters";
-      isValid = false;
     }
-
     if (user.password !== user.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
-      isValid = false;
     }
-
     if (user.phone && !/^\d{10}$/.test(user.phone.replace(/\D/g, ""))) {
       newErrors.phone = "Phone must be 10 digits";
-      isValid = false;
     }
 
     if (user.zipCode && !/^\d{5}$/.test(user.zipCode)) {
       newErrors.zipCode = "Zip code must be 5 digits";
-      isValid = false;
     }
 
     setErrors(newErrors);
-    return isValid;
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -120,6 +106,7 @@ function App() {
     setFormTouched(true);
 
     if (!validate()) {
+      console.log({ ...errors });
       setStatus("error");
       return;
     }
@@ -127,6 +114,7 @@ function App() {
     setStatus("submitting");
 
     try {
+      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       console.log("Submitted:", { ...user });
@@ -159,7 +147,7 @@ function App() {
         <div className="alert error">
           <ul>
             {Object.values(errors).map((error) => (
-              <li>{error}</li>
+              <li key={error}>{error}</li>
             ))}
           </ul>
         </div>
@@ -188,7 +176,7 @@ function App() {
               <input
                 id="firstName"
                 name="firstName"
-                value={user.firstName}
+                value={user?.firstName}
                 onChange={handleChange}
               />
               {formTouched && errors.firstName && (
@@ -201,7 +189,7 @@ function App() {
               <input
                 id="lastName"
                 name="lastName"
-                value={user.lastName}
+                value={user?.lastName}
                 onChange={handleChange}
               />
               {formTouched && errors.lastName && (
@@ -215,7 +203,7 @@ function App() {
                 id="birthDate"
                 name="birthDate"
                 type="date"
-                value={user.birthDate.toISOString().split("T")[0]}
+                value={user?.birthDate.toISOString().split("T")[0]}
                 onChange={handleChange}
               />
             </div>
@@ -225,7 +213,7 @@ function App() {
               <select
                 id="gender"
                 name="gender"
-                value={user.gender}
+                value={user?.gender}
                 onChange={handleChange}
               >
                 <option value="">Select...</option>
@@ -248,7 +236,7 @@ function App() {
                 id="email"
                 name="email"
                 type="email"
-                value={user.email}
+                value={user?.email}
                 onChange={handleChange}
               />
               {formTouched && errors.email && (
@@ -262,7 +250,7 @@ function App() {
                 id="phone"
                 name="phone"
                 type="tel"
-                value={user.phone}
+                value={user?.phone}
                 onChange={handleChange}
               />
               {formTouched && errors.phone && (
@@ -277,7 +265,7 @@ function App() {
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  value={user.password}
+                  value={user?.password}
                   onChange={handleChange}
                 />
                 <button
@@ -300,15 +288,13 @@ function App() {
                   id="confirmPassword"
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
-                  value={user.confirmPassword}
+                  value={user?.confirmPassword}
                   onChange={handleChange}
                 />
                 <button
                   type="button"
                   className="toggle-pw"
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
-                  }
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? "Hide" : "Show"}
                 </button>
@@ -329,7 +315,7 @@ function App() {
               <input
                 id="address"
                 name="address"
-                value={user.address}
+                value={user?.address}
                 onChange={handleChange}
               />
             </div>
@@ -340,7 +326,7 @@ function App() {
                 <input
                   id="city"
                   name="city"
-                  value={user.city}
+                  value={user?.city}
                   onChange={handleChange}
                 />
               </div>
@@ -350,7 +336,7 @@ function App() {
                 <input
                   id="state"
                   name="state"
-                  value={user.state}
+                  value={user?.state}
                   onChange={handleChange}
                 />
               </div>
@@ -362,7 +348,7 @@ function App() {
                 <input
                   id="zipCode"
                   name="zipCode"
-                  value={user.zipCode}
+                  value={user?.zipCode}
                   onChange={handleChange}
                 />
                 {formTouched && errors.zipCode && (
@@ -375,7 +361,7 @@ function App() {
                 <select
                   id="country"
                   name="country"
-                  value={user.country}
+                  value={user?.country}
                   onChange={handleChange}
                 >
                   <option value="">Select...</option>
@@ -399,7 +385,7 @@ function App() {
               <input
                 id="occupation"
                 name="occupation"
-                value={user.occupation}
+                value={user?.occupation}
                 onChange={handleChange}
               />
             </div>
@@ -409,7 +395,7 @@ function App() {
               <input
                 id="company"
                 name="company"
-                value={user.company}
+                value={user?.company}
                 onChange={handleChange}
               />
             </div>
