@@ -37,17 +37,19 @@ const INITIAL_USER_STATE: User = {
   company: "",
 };
 
+type ValidationErrors = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  phone?: string;
+  zipCode?: string;
+};
+
 function App() {
   const [user, setUser] = useState<User>(INITIAL_USER_STATE);
-
-  // ANTI-PATTERN: separate useState for each validation error
-  const [firstNameError, setFirstNameError] = useState("");
-  const [lastNameError, setLastNameError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [confirmPasswordError, setConfirmPasswordError] = useState("");
-  const [phoneError, setPhoneError] = useState("");
-  const [zipCodeError, setZipCodeError] = useState("");
+  const [errors, setErrors] = useState<ValidationErrors>({});
 
   // ANTI-PATTERN: separate useState for UI state that could be derived or grouped
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,62 +69,50 @@ function App() {
 
   const validate = () => {
     let isValid = true;
+    const newErrors: ValidationErrors = {};
 
     if (!user.firstName.trim()) {
-      setFirstNameError("First name is required");
+      newErrors.firstName = "First name is required";
       isValid = false;
-    } else {
-      setFirstNameError("");
     }
 
     if (!user.lastName.trim()) {
-      setLastNameError("Last name is required");
+      newErrors.lastName = "Last name is required";
       isValid = false;
-    } else {
-      setLastNameError("");
     }
 
     if (!user.email.trim()) {
-      setEmailError("Email is required");
+      newErrors.email = "Email is required";
       isValid = false;
     } else if (!/\S+@\S+\.\S+/.test(user.email)) {
-      setEmailError("Email is invalid");
+      newErrors.email = "Email is invalid";
       isValid = false;
-    } else {
-      setEmailError("");
     }
 
     if (!user.password) {
-      setPasswordError("Password is required");
+      newErrors.password = "Password is required";
       isValid = false;
     } else if (user.password.length < 8) {
-      setPasswordError("Password must be at least 8 characters");
+      newErrors.password = "Password must be at least 8 characters";
       isValid = false;
-    } else {
-      setPasswordError("");
     }
 
     if (user.password !== user.confirmPassword) {
-      setConfirmPasswordError("Passwords do not match");
+      newErrors.confirmPassword = "Passwords do not match";
       isValid = false;
-    } else {
-      setConfirmPasswordError("");
     }
 
     if (user.phone && !/^\d{10}$/.test(user.phone.replace(/\D/g, ""))) {
-      setPhoneError("Phone must be 10 digits");
+      newErrors.phone = "Phone must be 10 digits";
       isValid = false;
-    } else {
-      setPhoneError("");
     }
 
     if (user.zipCode && !/^\d{5}$/.test(user.zipCode)) {
-      setZipCodeError("Zip code must be 5 digits");
+      newErrors.zipCode = "Zip code must be 5 digits";
       isValid = false;
-    } else {
-      setZipCodeError("");
     }
 
+    setErrors(newErrors);
     return isValid;
   };
 
@@ -142,15 +132,8 @@ function App() {
       console.log("Submitted:", { ...user });
 
       setSubmitSuccess(true);
-
       setUser(INITIAL_USER_STATE);
-      setFirstNameError("");
-      setLastNameError("");
-      setEmailError("");
-      setPasswordError("");
-      setConfirmPasswordError("");
-      setPhoneError("");
-      setZipCodeError("");
+      setErrors({});
       setFormTouched(false);
     } catch {
       setSubmitError("Something went wrong. Please try again.");
@@ -202,8 +185,8 @@ function App() {
                 value={user.firstName}
                 onChange={handleChange}
               />
-              {formTouched && firstNameError && (
-                <span className="error-msg">{firstNameError}</span>
+              {formTouched && errors.firstName && (
+                <span className="error-msg">{errors.firstName}</span>
               )}
             </div>
 
@@ -215,8 +198,8 @@ function App() {
                 value={user.lastName}
                 onChange={handleChange}
               />
-              {formTouched && lastNameError && (
-                <span className="error-msg">{lastNameError}</span>
+              {formTouched && errors.lastName && (
+                <span className="error-msg">{errors.lastName}</span>
               )}
             </div>
 
@@ -262,8 +245,8 @@ function App() {
                 value={user.email}
                 onChange={handleChange}
               />
-              {formTouched && emailError && (
-                <span className="error-msg">{emailError}</span>
+              {formTouched && errors.email && (
+                <span className="error-msg">{errors.email}</span>
               )}
             </div>
 
@@ -276,8 +259,8 @@ function App() {
                 value={user.phone}
                 onChange={handleChange}
               />
-              {formTouched && phoneError && (
-                <span className="error-msg">{phoneError}</span>
+              {formTouched && errors.phone && (
+                <span className="error-msg">{errors.phone}</span>
               )}
             </div>
 
@@ -299,8 +282,8 @@ function App() {
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
-              {formTouched && passwordError && (
-                <span className="error-msg">{passwordError}</span>
+              {formTouched && errors.password && (
+                <span className="error-msg">{errors.password}</span>
               )}
             </div>
 
@@ -324,8 +307,8 @@ function App() {
                   {showConfirmPassword ? "Hide" : "Show"}
                 </button>
               </div>
-              {formTouched && confirmPasswordError && (
-                <span className="error-msg">{confirmPasswordError}</span>
+              {formTouched && errors.confirmPassword && (
+                <span className="error-msg">{errors.confirmPassword}</span>
               )}
             </div>
           </fieldset>
@@ -376,8 +359,8 @@ function App() {
                   value={user.zipCode}
                   onChange={handleChange}
                 />
-                {formTouched && zipCodeError && (
-                  <span className="error-msg">{zipCodeError}</span>
+                {formTouched && errors.zipCode && (
+                  <span className="error-msg">{errors.zipCode}</span>
                 )}
               </div>
 
